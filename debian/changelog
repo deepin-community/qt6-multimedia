@@ -1,3 +1,9 @@
+qt6-multimedia (6.12.0+dfsg-0deepin1) unstable; urgency=medium
+
+  * Mark the LTO-folded multimedia template and private symbols optional
+
+ -- lichenggang <lichenggang@uniontech.com>  Tue, 08 Dec 2026 23:56:50 +0800
+
 qt6-multimedia (6.12.0+dfsg-0deepin0) unstable; urgency=medium
 
   * Cleanroom rebuild against Qt 6.12.0 upstream tarball
