@@ -1,3 +1,10 @@
+qt6-multimedia (6.8.0-0deepin2) unstable; urgency=medium
+
+  * Backport the upstream fix for corrupted VA-API video playback on Mesa
+    by passing DRM format modifiers to EGL.
+
+ -- yeshanshan <yeshanshan@uniontech.com>  Fri, 25 Dec 2026 11:42:46 +0800
+
 qt6-multimedia (6.8.0-0deepin1) unstable; urgency=medium
 
   * Rebuild with LTO enabled (dpkg vendor feature optimize/lto).
