@@ -1,0 +1,37 @@
+Description: FFmpeg: Fix importing VAAPI surfaces with DRM format modifiers
+ Pass the DRM modifier when importing a VAAPI surface as an EGL image.
+ Adapted to 6.8.0 by retaining widthForPlane() and heightForPlane().
+Author: David Rosca <nowrep@gmail.com>
+Origin: upstream, https://github.com/qt/qtmultimedia/commit/2a16ec44e76aae8e4793158fc379e71c6648adc8
+Last-Update: 2026-12-25
+
+--- a/src/plugins/multimedia/ffmpeg/qffmpeghwaccel_vaapi.cpp
++++ b/src/plugins/multimedia/ffmpeg/qffmpeghwaccel_vaapi.cpp
+@@ -296,15 +296,25 @@
+ #define PLANE i
+ #endif
+
+-        EGLAttrib img_attr[] = {
++        constexpr uint32_t maxAttrCount = 18;
++        EGLAttrib img_attr[maxAttrCount] = {
+             EGL_LINUX_DRM_FOURCC_EXT,      (EGLint)drm_formats[i],
+             EGL_WIDTH,                     desc->widthForPlane(frame->width, i),
+             EGL_HEIGHT,                    desc->heightForPlane(frame->height, i),
+             EGL_DMA_BUF_PLANE0_FD_EXT,     prime.objects[prime.layers[LAYER].object_index[PLANE]].fd,
+             EGL_DMA_BUF_PLANE0_OFFSET_EXT, (EGLint)prime.layers[LAYER].offset[PLANE],
+             EGL_DMA_BUF_PLANE0_PITCH_EXT,  (EGLint)prime.layers[LAYER].pitch[PLANE],
+-            EGL_NONE
+         };
++        uint32_t img_attr_idx = 12;
++        uint64_t modifier = prime.objects[prime.layers[LAYER].object_index[PLANE]].drm_format_modifier;
++        if (modifier != DRM_FORMAT_MOD_INVALID) {
++            img_attr[img_attr_idx++] = EGL_DMA_BUF_PLANE0_MODIFIER_LO_EXT;
++            img_attr[img_attr_idx++] = modifier & 0xFFFFFFFF;
++            img_attr[img_attr_idx++] = EGL_DMA_BUF_PLANE0_MODIFIER_HI_EXT;
++            img_attr[img_attr_idx++] = modifier >> 32;
++        }
++        img_attr[img_attr_idx++] = EGL_NONE;
++        Q_ASSERT(img_attr_idx <= maxAttrCount);
+         images[i] = eglCreateImage(eglDisplay, EGL_NO_CONTEXT, EGL_LINUX_DMA_BUF_EXT, nullptr, img_attr);
+         if (!images[i]) {
+             const GLenum error = eglGetError();
